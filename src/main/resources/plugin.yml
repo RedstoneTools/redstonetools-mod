@@ -2,7 +2,7 @@ name: redstone-tools
 version: '${version}'
 
 main: tools.redstone.redstonetools.RedstoneTools
-api-version: '26.1.2'
+api-version: '${minecraft_version}'
 load: POSTWORLD
 
 authors: [ kr1v ]

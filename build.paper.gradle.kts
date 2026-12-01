@@ -71,7 +71,10 @@ tasks {
 	}
 
 	processResources {
-		val props = mapOf("version" to version)
+		val props = mapOf(
+			"version" to project.version,
+			"minecraft_version" to project.property("minecraft_version"),
+		)
 		filesMatching("plugin.yml") {
 			expand(props)
 		}
