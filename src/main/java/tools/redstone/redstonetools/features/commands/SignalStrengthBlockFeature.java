@@ -47,7 +47,7 @@ public class SignalStrengthBlockFeature {
 		}
 		try {
 			block = ArgumentUtils.parseSignalBlock(context, "block");
-		} catch (Exception ignored) {
+		} catch (CommandSyntaxException | IllegalArgumentException ignored) {
 			block = SignalBlock.AUTO;
 		}
 		return execute(context, signalStrength, block);

@@ -68,9 +68,9 @@ public class ColorCodeFeature {
 	protected int execute(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
 		BlockColor color = ArgumentUtils.parseBlockColor(context, "color");
 		BlockColor onlyColor;
-		try { // TODO: method to abstract this... tryParseOrNull(() -> ...)
+		try {
 			onlyColor = ArgumentUtils.parseBlockColor(context, "onlyColor");
-		} catch (CommandSyntaxException ignored) {
+		} catch (CommandSyntaxException | IllegalArgumentException ignored) {
 			onlyColor = null;
 		}
 		var player = context.getSource().getPlayer();

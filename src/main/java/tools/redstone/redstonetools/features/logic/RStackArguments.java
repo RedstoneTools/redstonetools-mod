@@ -90,7 +90,7 @@ public record RStackArguments(int count, BlockVector3 vector, boolean expand, bo
 					throw new ParseException(ex.getMessage());
 				}
 			}
-			vector = Objects.requireNonNull(directionVector).multiply(spacing == null ? DEFAULT_SPACING : spacing);
+			vector = directionVector.multiply(spacing == null ? DEFAULT_SPACING : spacing);
 		}
 
 		return new RStackArguments(count == null ? DEFAULT_COUNT : count, vector, expand, withAir, shiftSelection);

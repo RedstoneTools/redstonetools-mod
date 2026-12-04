@@ -61,7 +61,7 @@ public class ColoredFeature extends PickBlockFeature {
 	protected int execute(CommandContext<CommandSourceStack> context, @Nullable BlockInfo blockInfo) throws CommandSyntaxException {
 		try {
 			blockType = ArgumentUtils.parseColoredBlockType(context, "blockType");
-		} catch (Exception e) {
+		} catch (CommandSyntaxException | IllegalArgumentException e) {
 			blockType = ColoredBlockType.WOOL;
 		}
 		return super.execute(context, blockInfo);

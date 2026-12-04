@@ -51,7 +51,7 @@ public class ClickContainerFeature extends ToggleableFeature {
 		try {
 			current = state.getValue(prop);
 		} catch (Exception e) {
-			RedstoneTools.LOGGER.error("[ClickContainerFeature] Failed to read property " + prop.getName() + " for block " + state.getBlock() + " at " + pos + ": " + e);
+			RedstoneTools.LOGGER.error("Failed to read property " + prop.getName() + " for block " + state.getBlock() + " at " + pos + ": " + e);
 			return;
 		}
 		if (current == null) return;
@@ -65,8 +65,6 @@ public class ClickContainerFeature extends ToggleableFeature {
 
 		int next = current + 1;
 		world.setBlock(pos, state.setValue(prop, next), 3);
-
-		player.sendSystemMessage(Component.nullToEmpty("§2[ClickContainers] §6Increased level!"));
 	}
 
 	public static boolean handleUse(ServerPlayer player, Level world, InteractionHand hand, BlockPos pos) {
