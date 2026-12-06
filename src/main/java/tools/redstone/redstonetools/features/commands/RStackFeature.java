@@ -6,17 +6,20 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.sk89q.worldedit.EditSession;
+import com.sk89q.worldedit.WorldEdit;
 import com.sk89q.worldedit.WorldEditException;
-import com.sk89q.worldedit.function.mask.ExistingBlockMask;
 import com.sk89q.worldedit.function.operation.ForwardExtentCopy;
 import com.sk89q.worldedit.function.operation.Operations;
 import com.sk89q.worldedit.math.BlockVector3;
 import com.sk89q.worldedit.regions.Region;
 import com.sk89q.worldedit.math.transform.AffineTransform;
+import com.sk89q.worldedit.session.request.Request;
 import tools.redstone.redstonetools.Commands;
 import tools.redstone.redstonetools.features.logic.RStackArguments;
 
-import java.util.Objects;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
+
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
@@ -31,15 +34,37 @@ public class RStackFeature {
 	protected RStackFeature() {
 	}
 
+	//~ if >=26.1.2 'execute(' -> 'wrapper(' {
 	public void registerCommand(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext registryAccess, net.minecraft.commands.Commands.CommandSelection registrationEnvironment) {
 		var node = dispatcher.register(literal("/rstack")
 			.requires(Commands.getPerm("rstack"))
-			.executes(context -> execute(context, ""))
+			.executes(context -> wrapper(context, ""))
 			.then(argument("arguments", StringArgumentType.greedyString())
-				.executes(context -> execute(context, StringArgumentType.getString(context, "arguments")))));
+				.executes(context -> wrapper(context, StringArgumentType.getString(context, "arguments")))));
 
-		dispatcher.register(literal("/rs").redirect(node));
+		dispatcher.register(literal("/rs").redirect(node).executes(context -> wrapper(context, "")));
 	}
+	//~ }
+
+	//? if >=26.1.2 {
+	protected int wrapper(CommandContext<CommandSourceStack> context, String rawArguments) throws CommandSyntaxException {
+		var result = new AtomicInteger(-1);
+		var failure = new AtomicReference<CommandSyntaxException>();
+
+		Request.runWithRequest(() -> {
+			try {
+				result.set(execute(context, rawArguments));
+			} catch (CommandSyntaxException ex) {
+				failure.set(ex);
+			}
+		});
+
+		if (failure.get() != null) {
+			throw failure.get();
+		}
+		return result.get();
+	}
+	//? }
 
 	protected int execute(CommandContext<CommandSourceStack> context, String rawArguments) throws CommandSyntaxException {
 		var player = context.getSource().getPlayerOrException();
@@ -49,12 +74,18 @@ public class RStackFeature {
 
 		RStackArguments arguments;
 		try {
-			arguments = RStackArguments.parse(rawArguments, actor);
+			arguments = RStackArguments.parse(rawArguments, actor, WorldEdit.getInstance(), localSession);
 		} catch (RStackArguments.ParseException ex) {
 			throw new SimpleCommandExceptionType(Component.literal(ex.getMessage())).create();
 		}
 
 		BlockVector3 total = arguments.vector().multiply(arguments.count());
+
+		//? <26.1.2
+		//Request.reset();
+
+		Request.request().setSession(localSession);
+		Request.request().setWorld(selection.getWorld());
 
 		try (var editSession = localSession.createEditSession(actor)) {
 			stack(editSession, selection, arguments);
@@ -69,6 +100,8 @@ public class RStackFeature {
 		} catch (WorldEditException ex) {
 			throw new SimpleCommandExceptionType(Component.literal("Stack failed: " + ex.getMessage())).create();
 		}
+		//? <26.1.2
+		//finally { Request.reset(); }
 
 		if (arguments.expand() || arguments.shiftSelection()) {
 			var selector = localSession.getRegionSelector(selection.getWorld());
@@ -93,11 +126,7 @@ public class RStackFeature {
 		copy.setTransform(new AffineTransform()
 			.translate(arguments.vector().x(), arguments.vector().y(), arguments.vector().z()));
 
-		// Without -w, air in the source is skipped, so copies can overlap without erasing.
-		if (!arguments.withAir()) {
-			copy.setSourceMask(new ExistingBlockMask(selection.getWorld()));
-		}
-
+		copy.setSourceMask(arguments.mask());
 		Operations.complete(copy);
 	}
 }
