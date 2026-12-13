@@ -17,12 +17,11 @@ import com.sk89q.worldedit.session.request.Request;
 import tools.redstone.redstonetools.Commands;
 import tools.redstone.redstonetools.features.logic.RStackArguments;
 
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicReference;
-
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
+//? if >=26.1.2
+import tools.redstone.redstonetools.utils.Requests;
 import tools.redstone.redstonetools.utils.WorldEditUtils;
 
 import static net.minecraft.commands.Commands.argument;
@@ -48,21 +47,7 @@ public class RStackFeature {
 
 	//? if >=26.1.2 {
 	protected int wrapper(CommandContext<CommandSourceStack> context, String rawArguments) throws CommandSyntaxException {
-		var result = new AtomicInteger(-1);
-		var failure = new AtomicReference<CommandSyntaxException>();
-
-		Request.runWithRequest(() -> {
-			try {
-				result.set(execute(context, rawArguments));
-			} catch (CommandSyntaxException ex) {
-				failure.set(ex);
-			}
-		});
-
-		if (failure.get() != null) {
-			throw failure.get();
-		}
-		return result.get();
+		return Requests.callWithRequest(() -> execute(context, rawArguments));
 	}
 	//? }
 
