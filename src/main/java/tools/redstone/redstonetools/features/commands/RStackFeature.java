@@ -21,6 +21,7 @@ import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 //? if >=26.1.2
+import tools.redstone.redstonetools.utils.CommandUtils;
 import tools.redstone.redstonetools.utils.Requests;
 import tools.redstone.redstonetools.utils.WorldEditUtils;
 
@@ -41,7 +42,7 @@ public class RStackFeature {
 			.then(argument("arguments", StringArgumentType.greedyString())
 				.executes(context -> wrapper(context, StringArgumentType.getString(context, "arguments")))));
 
-		dispatcher.register(literal("/rs").redirect(node).executes(context -> wrapper(context, "")));
+		dispatcher.register(CommandUtils.createProperAlias("/rs", node));
 	}
 	//~ }
 
