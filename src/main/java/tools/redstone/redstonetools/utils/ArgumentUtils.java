@@ -8,6 +8,7 @@ import com.mojang.brigadier.suggestion.SuggestionProvider;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -19,7 +20,9 @@ import net.minecraft.world.level.block.SlabBlock;
 public class ArgumentUtils {
 	public static final String[] BLOCK_COLOR_SUGGESTIONS = EnumUtils.lowercaseNames(BlockColor.values());
 
-	public static final String[] SIGNAL_BLOCK_SUGGESTIONS = EnumUtils.lowercaseNames(SignalBlock.values());
+	public static final String[] SIGNAL_BLOCK_SUGGESTIONS = SignalBlock.values.stream()
+		.map(signalBlock -> signalBlock == SignalBlock.AUTO ? "auto" : BuiltInRegistries.BLOCK.getKey(signalBlock.block()).toShortString())
+		.toArray(String[]::new);
 
 	public static final String[] COLORED_BLOCK_TYPE_SUGGESTIONS = EnumUtils.lowercaseNames(ColoredBlockType.values());
 
@@ -73,7 +76,12 @@ public class ArgumentUtils {
 
 	public static SignalBlock parseSignalBlock(CommandContext<CommandSourceStack> context, final String name) throws CommandSyntaxException {
 		String result = context.getArgument(name, String.class);
-		SignalBlock signalBlock = EnumUtils.byNameOrNull(SignalBlock.values(), result);
+		SignalBlock signalBlock = SignalBlock.values.stream()
+			.filter(entry -> BuiltInRegistries.BLOCK.getKey(entry.block()).toShortString().equals(result))
+			.findAny()
+			.or(() -> Optional.ofNullable(result.equals("auto") ? SignalBlock.AUTO : null))
+			.orElse(null);
+
 		if (signalBlock == null) {
 			throw new SimpleCommandExceptionType(Component.literal("Could not resolve signal block!")).create();
 		}

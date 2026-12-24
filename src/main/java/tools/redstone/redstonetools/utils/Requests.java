@@ -13,6 +13,7 @@ public class Requests {
 //			accessor.invokeInvalidate();
 //		}
 //
+	//? if >=26.1.2 {
 	@SuppressWarnings("unchecked")
 	public static <R, X extends Throwable> R callWithRequest(ScopedValue.CallableOp<? extends R, X> op) throws X {
 		Object[] values = new Object[2];
@@ -29,4 +30,5 @@ public class Requests {
 		}
 		return (R) values[0];
 	}
+	//? }
 }

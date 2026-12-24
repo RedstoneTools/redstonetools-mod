@@ -11,7 +11,6 @@ import tools.redstone.redstonetools.utils.ArgumentUtils;
 import tools.redstone.redstonetools.utils.CommandUtils;
 import tools.redstone.redstonetools.utils.SignalBlock;
 
-import java.util.Locale;
 import java.util.Objects;
 import java.util.Random;
 import net.minecraft.commands.CommandBuildContext;
@@ -76,7 +75,7 @@ public class SignalStrengthBlockFeature {
 					"Why would you want this??", "Wtf are you going to use this for?", "What for?",
 					"... Ok, if you're sure.", "I'm 99% sure you could just use any other block.",
 					"This seems unnecessary.", "Is that a typo?", "Do you just like the glint?",
-					"Wow, what a fancy but otherwise useless " + block.name().toLowerCase(Locale.ROOT).replace("_", " ") + "."
+					"Wow, what a fancy but otherwise useless " + block.block().getName().getString() + "."
 					, "For decoration?"};
 			context.getSource().sendSystemMessage(Component.literal(funny[new Random().nextInt(funny.length)]));
 			return 1;

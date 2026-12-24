@@ -12,6 +12,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.BlockItemStateProperties;
 import net.minecraft.world.item.component.ItemContainerContents;
 //? if >=1.21.10 {
 import net.minecraft.world.item.component.TypedEntityData;
@@ -22,12 +23,14 @@ import net.minecraft.world.item.component.WrittenBookContent;
 import net.minecraft.world.level.block.Block;
 //? if >=26.2 {
 import net.minecraft.world.level.block.entity.BlockEntityTypes;
-//?} else if >=1.21.10 {
+//?} elif >=1.21.10 {
 /*import net.minecraft.world.level.block.entity.BlockEntityType;
 *///?}
 import net.minecraft.world.level.block.Blocks;
 
 import java.util.Collections;
+import java.util.List;
+import java.util.Map;
 
 @FunctionalInterface
 public interface SignalBlockSupplier {
@@ -115,9 +118,7 @@ public interface SignalBlockSupplier {
 
 	static SignalBlockSupplier commandBlock() {
 		return signalStrength -> {
-			if (isInvalidSignalStrength(signalStrength, Integer.MAX_VALUE))
-				throw new IllegalArgumentException("Command block signal must be positive");
-
+			require(signalStrength >= 0, "Command block signal must be positive");
 			ItemStack commandBlockStack = new ItemStack(Items.COMMAND_BLOCK);
 
 			CompoundTag blockEntityNbt = new CompoundTag();
@@ -139,8 +140,7 @@ public interface SignalBlockSupplier {
 
 	static SignalBlockSupplier jukeBox() {
 		return (signalStrength) -> {
-			if (isInvalidSignalStrength(signalStrength, 15))
-				throw new IllegalArgumentException("Can't provide jukebox with signal strength " + signalStrength);
+			require(!isInvalidSignalStrength(signalStrength, 15), "Can't provide jukebox with signal strength " + signalStrength);
 			ItemStack stack = new ItemStack(Blocks.JUKEBOX);
 
 			CompoundTag blockEntityData = new CompoundTag();
@@ -228,4 +228,74 @@ public interface SignalBlockSupplier {
 		item.set(DataComponents.CUSTOM_NAME, text);
 	}
 
+	private static ItemStack withState(Item item, String property, String value) {
+		ItemStack stack = new ItemStack(item);
+		stack.set(DataComponents.BLOCK_STATE, new BlockItemStateProperties(Map.of(property, value)));
+		return stack;
+	}
+
+	private static void require(boolean valid, String message) {
+		if (!valid)
+			throw new IllegalArgumentException(message);
+	}
+
+	static SignalBlockSupplier chiseledBookshelf() {
+		return signal -> {
+			require(signal >= 0 && signal <= 6, "Chiseled bookshelf signal must be 0-6");
+			CompoundTag data = new CompoundTag();
+			data.putInt("last_interacted_slot", signal - 1);
+			ItemStack stack = new ItemStack(Items.CHISELED_BOOKSHELF);
+
+			//? if <1.21.10 {
+			/*data.putString("id", "minecraft:chiseled_bookshelf");
+			stack.set(DataComponents.BLOCK_ENTITY_DATA, CustomData.of(data));
+			*///?} else {
+			stack.set(
+				DataComponents.BLOCK_ENTITY_DATA,
+				//~ if >=26.2 'BlockEntityType' -> 'BlockEntityTypes'
+				TypedEntityData.of(BlockEntityTypes.CHISELED_BOOKSHELF, data)
+			);
+			//?}
+			return stack;
+		};
+	}
+
+	static SignalBlockSupplier cake() {
+		return signal -> {
+			require(signal >= 2 && signal <= 14 && signal % 2 == 0, "Cake signal must be an even number from 2-14");
+			return withState(Items.CAKE, "bites", String.valueOf(7 - signal / 2));
+		};
+	}
+
+	static SignalBlockSupplier composter() {
+		return signal -> {
+			require(signal >= 0 && signal <= 8 && signal != 7, "Composter signal must be 0-6 or 8");
+			return withState(Items.COMPOSTER, "level", String.valueOf(signal));
+		};
+	}
+
+	static SignalBlockSupplier beehive(Item hive) {
+		return signal -> {
+			require(signal >= 0 && signal <= 5, "Beehive signal must be 0-5");
+			return withState(hive, "honey_level", String.valueOf(signal));
+		};
+	}
+
+	static SignalBlockSupplier copperGolemStatue(Item statue) {
+		return signal -> {
+			require(signal >= 1 && signal <= 4, "Copper golem statue signal must be 1-4");
+			String pose = List.of("standing", "sitting", "running", "star").get(signal - 1);
+			return withState(statue, "copper_golem_pose", pose);
+		};
+	}
+
+	static SignalBlockSupplier crafter() {
+		return signal -> {
+			require(signal >= 0 && signal <= 9, "Crafter signal must be 0-9");
+			ItemStack stack = new ItemStack(Items.CRAFTER);
+			stack.set(DataComponents.CONTAINER,
+				ItemContainerContents.fromItems(Collections.nCopies(signal, new ItemStack(Items.STICK))));
+			return stack;
+		};
+	}
 }
