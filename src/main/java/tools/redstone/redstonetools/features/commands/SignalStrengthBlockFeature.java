@@ -34,7 +34,11 @@ public class SignalStrengthBlockFeature {
 				.then(argument("signalStrength", IntegerArgumentType.integer())
 						.executes(this::parseArguments)
 						.then(argument("block", StringArgumentType.string()).suggests(ArgumentUtils.SIGNAL_BLOCK_SUGGESTION_PROVIDER)
-								.executes(this::parseArguments))));
+								.executes(this::parseArguments)))
+				.then(argument("block", StringArgumentType.string()).suggests(ArgumentUtils.SIGNAL_BLOCK_SUGGESTION_PROVIDER)
+						.then(argument("signalStrength", IntegerArgumentType.integer())
+								.executes(this::parseArguments)))
+			);
 	}
 
 	protected int parseArguments(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
