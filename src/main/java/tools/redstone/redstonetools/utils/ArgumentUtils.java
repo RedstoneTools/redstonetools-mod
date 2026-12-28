@@ -21,6 +21,7 @@ public class ArgumentUtils {
 	public static final String[] BLOCK_COLOR_SUGGESTIONS = EnumUtils.lowercaseNames(BlockColor.values());
 
 	public static final String[] SIGNAL_BLOCK_SUGGESTIONS = SignalBlock.values.stream()
+		//~ if >=1.21.11 'toShortLanguageKey' -> 'toShortString'
 		.map(signalBlock -> signalBlock == SignalBlock.AUTO ? "auto" : BuiltInRegistries.BLOCK.getKey(signalBlock.block()).toShortString())
 		.toArray(String[]::new);
 
@@ -77,6 +78,7 @@ public class ArgumentUtils {
 	public static SignalBlock parseSignalBlock(CommandContext<CommandSourceStack> context, final String name) throws CommandSyntaxException {
 		String result = context.getArgument(name, String.class);
 		SignalBlock signalBlock = SignalBlock.values.stream()
+			//~ if >=1.21.11 'toShortLanguageKey' -> 'toShortString'
 			.filter(entry -> BuiltInRegistries.BLOCK.getKey(entry.block()).toShortString().equals(result))
 			.findAny()
 			.or(() -> Optional.ofNullable(result.equals("auto") ? SignalBlock.AUTO : null))

@@ -64,7 +64,10 @@ public class RedstoneToolsPackets {
 		RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), registries);
 		try {
 			SetFeatureEnabledPayload.CODEC.encode(buf, payload);
-			return buf.readByteArray();
+
+			byte[] data = new byte[buf.readableBytes()];
+			buf.readBytes(data);
+			return data;
 		} finally {
 			buf.release();
 		}
