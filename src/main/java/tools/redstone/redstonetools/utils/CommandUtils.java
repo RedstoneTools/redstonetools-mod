@@ -2,6 +2,7 @@ package tools.redstone.redstonetools.utils;
 
 import com.mojang.brigadier.*;
 import com.mojang.brigadier.arguments.ArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
@@ -14,11 +15,13 @@ import com.mojang.brigadier.tree.LiteralCommandNode;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.MessageArgument;
 
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.function.BiFunction;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
@@ -29,8 +32,7 @@ public class CommandUtils {
 	}
 
 	public static LiteralArgumentBuilder<CommandSourceStack> createProperAlias(String aliasName, CommandNode<CommandSourceStack> redirectTo) {
-		Thingyer<CommandSourceStack> thingyer = new Thingyer<>(Commands::literal, Commands::argument);
-		return thingyer.createProperAlias(aliasName, redirectTo);
+		return Commands.literal(aliasName).requires(redirectTo.getRequirement()).redirect(redirectTo).executes(redirectTo.getCommand());
 	}
 
 	public static class Thingyer<T extends SharedSuggestionProvider> {
@@ -40,10 +42,6 @@ public class CommandUtils {
 		public Thingyer(Function<String, LiteralArgumentBuilder<T>> literal, BiFunction<String, ArgumentType<?>, RequiredArgumentBuilder<T, ?>> argument) {
 			this.literal = literal;
 			this.argument = argument;
-		}
-
-		public LiteralArgumentBuilder<T> createProperAlias(String aliasName, CommandNode<T> redirectTo) {
-			return literal(aliasName).requires(redirectTo.getRequirement()).redirect(redirectTo).executes(redirectTo.getCommand());
 		}
 
 		@SafeVarargs
@@ -68,6 +66,14 @@ public class CommandUtils {
 			LiteralArgumentBuilder<T> alias = literal(aliasName).requires(resolved.requirement());
 			if (end.getCommand() != null) {
 				alias.executes(performer(dispatcher, prefix));
+			}
+
+			if (end instanceof ArgumentCommandNode<T, ?> arg) {
+				ArgumentType<?> type = arg.getType();
+				if (type instanceof MessageArgument || (type instanceof StringArgumentType string && string.getType() == StringArgumentType.StringType.GREEDY_PHRASE)) {
+					alias.then(argument(arg.getName(), StringArgumentType.greedyString()).executes(performer(dispatcher, prefix)));
+					return alias;
+				}
 			}
 
 			if (end.getRedirect() != null) {
@@ -116,7 +122,7 @@ public class CommandUtils {
 		private Resolved resolve(CommandDispatcher<T> dispatcher, String input) {
 			StringReader reader = new StringReader(input);
 			CommandNode<T> node = dispatcher.getRoot();
-			Predicate<T> requirement = s -> true;
+			Predicate<T> requirement = ignored -> true;
 			boolean tailHasArgs = false;
 			boolean forks = false;
 
@@ -171,31 +177,37 @@ public class CommandUtils {
 			return ctx.getInput().substring(from, to);
 		}
 
+		private CommandDispatcher<?> remote;
+		private Consumer<String> sender;
+
+		public void setRemote(CommandDispatcher<?> remote, Consumer<String> sender) {
+			this.remote = remote;
+			this.sender = sender;
+		}
+
+		private String argsOf(CommandContext<T> ctx) {
+			int from = ctx.getNodes().getFirst().getRange().getEnd();
+			return ctx.getInput().substring(from);
+		}
+
 		private Command<T> performer(CommandDispatcher<T> dispatcher, String prefix) {
 			return ctx -> {
-				int from = ctx.getNodes().getFirst().getRange().getEnd();
-				int to = ctx.getRange().getEnd();
-				String command = prefix + ctx.getInput().substring(from, to);
-
+				String command = prefix + argsOf(ctx);
+				if (dispatcher == remote) {
+					sender.accept(command);
+					return 1;
+				}
 				return dispatcher.execute(command, ctx.getSource());
-//				ParseResults<T> parse = dispatcher.parse(command, ctx.getSource());
-//				if (parse.getReader().canRead()) {
-//					if (parse.getExceptions().size() == 1) {
-//						throw parse.getExceptions().values().iterator().next();
-//					}
-//					throw CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownCommand().createWithContext(parse.getReader());
-//				}
-//
-//				CommandContext<T> built = parse.getContext().build(command);
-//				Command<T> executor = built.getCommand();
-//				if (executor == null) {
-//					throw CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownCommand().createWithContext(parse.getReader());
-//				}
-//				return executor.run(built);
 			};
 		}
 
 		private RedirectModifier<T> prefixModifier(CommandDispatcher<T> dispatcher, String prefix) {
+			if (dispatcher == remote) {
+				return ctx -> {
+					sender.accept(prefix + argsOf(ctx));
+					return List.of();
+				};
+			}
 			return ctx -> {
 				String command = prefix + typed(ctx);
 				ParseResults<T> parse = dispatcher.parse(command, ctx.getSource());

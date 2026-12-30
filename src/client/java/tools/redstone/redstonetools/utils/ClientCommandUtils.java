@@ -2,6 +2,7 @@ package tools.redstone.redstonetools.utils;
 
 import com.mojang.brigadier.CommandDispatcher;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
+import net.minecraft.client.Minecraft;
 import net.minecraft.commands.SharedSuggestionProvider;
 
 ////? if >=26.1 {
@@ -13,10 +14,12 @@ import net.minecraft.commands.SharedSuggestionProvider;
 //*///? }
 
 public class ClientCommandUtils {
+	@SuppressWarnings("unchecked")
 	public static void registerAliases(CommandDispatcher<? extends SharedSuggestionProvider> clientDispatcher, CommandDispatcher<? extends SharedSuggestionProvider> serverDispatcher) {
 		CommandUtils.Thingyer<? extends SharedSuggestionProvider> thingyer = new CommandUtils.Thingyer<>(ClientCommands::literal, ClientCommands::argument);
+		thingyer.setRemote(serverDispatcher, command -> Minecraft.getInstance().getConnection().sendCommand(command));
 		var arr = new CommandDispatcher[]{clientDispatcher, serverDispatcher};
-		clientDispatcher.register(thingyer.createProperAlias("testuwu", "say hi", arr));
-		clientDispatcher.register(thingyer.createProperAlias("test2", "give @s", arr));
+		clientDispatcher.register(thingyer.createProperAlias("client2server", "give @s stone", arr));
+		clientDispatcher.register(thingyer.createProperAlias("client2client", "print shit ", arr));
 	}
 }
