@@ -1,7 +1,7 @@
 package tools.redstone.redstonetools;
 
-//? fabric {
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+//? fabric {
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 //? } else {
 /*import net.minecraft.commands.CommandBuildContext;

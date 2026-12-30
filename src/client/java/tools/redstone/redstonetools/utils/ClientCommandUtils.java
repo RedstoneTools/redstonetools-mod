@@ -1,5 +1,6 @@
 package tools.redstone.redstonetools.utils;
 
+//~ if >=26.1.2 'ClientCommandManager' -> 'ClientCommands' as _
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.datafixers.util.Pair;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
@@ -18,6 +19,8 @@ public class ClientCommandUtils {
 		for (Pair<String, String> alias : Macros.getAliases()) {
 			var node = thingyer.createProperAlias(alias.getFirst(), alias.getSecond(), arr);
 			if (node == null) {
+				//~ if >=26.2 'gui.' -> 'gui.hud.'
+				//~ if >=26.1.2 'addMessage' -> 'addClientSystemMessage'
 				Minecraft.getInstance().gui.hud.getChat().addClientSystemMessage(Component.literal("Alias " + alias.getFirst() + " does not point to a valid command: " + alias.getSecond()));
 			} else {
 				clientDispatcher.register(node);
