@@ -1,18 +1,25 @@
 package tools.redstone.redstonetools;
 
 //? fabric {
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 //? } else {
 /*import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.data.registries.VanillaRegistries;
 import net.minecraft.server.MinecraftServer;
 *///? }
+import tools.redstone.redstonetools.config.ServerConfig;
 import tools.redstone.redstonetools.features.commands.*;
 import tools.redstone.redstonetools.features.toggleable.*;
+import tools.redstone.redstonetools.utils.CommandUtils;
 import tools.redstone.redstonetools.utils.DependencyLookup;
 
 import net.minecraft.commands.CommandSourceStack;
 
+import java.io.IOException;
+import java.io.Reader;
+import java.nio.file.Files;
+import java.util.Properties;
 import java.util.function.Predicate;
 
 public class Commands {
@@ -47,7 +54,6 @@ public class Commands {
 			}
 			ReachFeature.INSTANCE.registerCommand(commandDispatcher, commandRegistryAccess, registrationEnvironment);
 			BaseConvertFeature.INSTANCE.registerCommand(commandDispatcher);
-			GiveMeFeature.INSTANCE.registerCommand(commandDispatcher, commandRegistryAccess, registrationEnvironment);
 			ItemComponentsFeature.INSTANCE.registerCommand(commandDispatcher, commandRegistryAccess, registrationEnvironment);
 			ItemBindFeature.INSTANCE.registerCommand(commandDispatcher, commandRegistryAccess, registrationEnvironment);
 			QuickTpFeature.INSTANCE.registerCommand(commandDispatcher, commandRegistryAccess, registrationEnvironment);
@@ -59,6 +65,39 @@ public class Commands {
 			CopyStateFeature.INSTANCE.registerCommand(commandDispatcher, commandRegistryAccess, registrationEnvironment);
 			SlabFeature.INSTANCE.registerCommand(commandDispatcher, commandRegistryAccess, registrationEnvironment);
 			PinFeature.INSTANCE.registerCommand(commandDispatcher, commandRegistryAccess, registrationEnvironment);
+
+			var path = ServerConfig.PATH.getParent().resolve("redstonetools-aliases.properties");
+			if (Files.notExists(path)) {
+				try {
+					Files.writeString(path, """
+						# Do not include a leading /
+						g = give @s
+						/rs = /rstack
+						""");
+				} catch (IOException exception) {
+					RedstoneTools.LOGGER.error("Could not write default aliases file", exception);
+					return;
+				}
+			}
+
+			Properties aliases = new Properties();
+			try (Reader reader = Files.newBufferedReader(path)) {
+				aliases.load(reader);
+			} catch (IOException exception) {
+				RedstoneTools.LOGGER.error("Could not read aliases file", exception);
+				return;
+			}
+
+			for (String alias : aliases.stringPropertyNames()) {
+				String to = aliases.getProperty(alias);
+
+				LiteralArgumentBuilder<CommandSourceStack> node = CommandUtils.createProperAlias(commandDispatcher, alias, to);
+				if (node == null) {
+					RedstoneTools.LOGGER.warn("invalid alias {}: {}", alias, to);
+				} else {
+					commandDispatcher.register(node);
+				}
+			}
 		});
 	}
 

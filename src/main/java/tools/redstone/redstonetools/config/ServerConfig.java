@@ -36,7 +36,10 @@ public class ServerConfig {
 		THAT_MAX_TIME_PER_TICK_MS,
 		THAT_MAX_TICKS);
 
+	public static Path PATH = Path.of("redstonetools.properties");
+
 	public static void load(Path file) {
+		PATH = file;
 		Map<String, String> raw = readRaw(file);
 
 		for (ConfigOption<?> option : OPTIONS) {

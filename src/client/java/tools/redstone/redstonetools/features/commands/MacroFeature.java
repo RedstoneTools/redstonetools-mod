@@ -26,9 +26,6 @@ public class MacroFeature {
 			dispatcher.register(literal("macro")
 				.then(argument("macro", MacroArgumentType.macro())
 					.executes(this::execute)));
-			dispatcher.register(literal("m")
-				.then(argument("macro", MacroArgumentType.macro())
-					.executes(this::execute)));
 	}
 
 	protected int execute(CommandContext<FabricClientCommandSource> context) throws CommandSyntaxException {

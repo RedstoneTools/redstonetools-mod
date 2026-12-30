@@ -27,7 +27,6 @@ public class ClientCommands {
 		if (!DependencyLookup.REDSTONE_TOOLS_SERVER_PRESENT) {
 			BaseConvertClient.INSTANCE.registerCommand(dispatcher, registryAccess);
 			ReachClient.INSTANCE.registerCommand(dispatcher, registryAccess);
-			GiveMeClient.INSTANCE.registerCommand(dispatcher, registryAccess);
 			QuickTpClient.INSTANCE.registerCommand(dispatcher, registryAccess);
 		}
 		ClientDataFeature.INSTANCE.registerCommand(dispatcher, registryAccess);

@@ -1,16 +1,18 @@
 package tools.redstone.redstonetools.config;
 
+import com.mojang.datafixers.util.Pair;
 import fi.dy.masa.malilib.hotkeys.KeybindSettings;
 import kr1v.malilibApi.InternalMalilibApi;
 import kr1v.malilibApi.ModRepresentation;
 import kr1v.malilibApi.annotation.Config;
 import kr1v.malilibApi.config._new.ConfigList;
+import kr1v.malilibApi.config._new.ConfigPair;
+import kr1v.malilibApi.config.plus.ConfigStringPlus;
 import tools.redstone.redstonetools.RedstoneTools;
 import tools.redstone.redstonetools.config.option.ConfigMacro;
 
 import java.util.List;
 import java.util.UUID;
-import java.util.function.BiFunction;
 
 @Config(RedstoneTools.MOD_ID)
 public class Macros {
@@ -26,6 +28,28 @@ public class Macros {
 		},
 		"Edit macros"
 	);
+
+	public static final ConfigList<ConfigPair<ConfigStringPlus, ConfigStringPlus>> ALIASES = new ConfigList<>(
+		"Aliases",
+		List.of(
+			alias("g", "give @s"),
+			alias("m", "macro")
+			),
+		() -> new ConfigPair<>("", new ConfigStringPlus(""), new ConfigStringPlus("")),
+		"Edit aliases"
+	);
+
+	public static ConfigPair<ConfigStringPlus, ConfigStringPlus> alias(String from, String to) {
+		var a = new ConfigStringPlus("");
+		var b = new ConfigStringPlus("");
+		a.set(from);
+		b.set(to);
+		return new ConfigPair<>("", a, b);
+	}
+
+	public static List<Pair<String, String>> getAliases() {
+		return ALIASES.getList().stream().map(pair -> Pair.of(pair.getLeft().get(), pair.getRight().get())).toList();
+	}
 
 	public static List<ConfigMacro> getMacros() {
 		//noinspection ConstantValue

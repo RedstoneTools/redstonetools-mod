@@ -8,7 +8,6 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import tools.redstone.redstonetools.Commands;
 import tools.redstone.redstonetools.utils.ArgumentUtils;
-import tools.redstone.redstonetools.utils.CommandUtils;
 import tools.redstone.redstonetools.utils.SignalBlock;
 
 import java.util.Objects;
@@ -28,7 +27,7 @@ public class SignalStrengthBlockFeature {
 	}
 
 	public void registerCommand(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext registryAccess, net.minecraft.commands.Commands.CommandSelection registrationEnvironment) {
-			var ssb = dispatcher.register(literal("ssb")
+			dispatcher.register(literal("ssb")
 				.requires(Commands.getPerm("ssb"))
 				.executes(this::parseArguments)
 				.then(argument("signalStrength", IntegerArgumentType.integer())
@@ -39,7 +38,6 @@ public class SignalStrengthBlockFeature {
 						.then(argument("signalStrength", IntegerArgumentType.integer())
 								.executes(this::parseArguments)))
 			);
-			dispatcher.register(CommandUtils.createProperAlias("container", ssb));
 	}
 
 	protected int parseArguments(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {

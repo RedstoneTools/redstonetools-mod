@@ -31,10 +31,6 @@ public class CommandUtils {
 		return thingyer.createProperAlias(aliasName, redirectTo, dispatcher);
 	}
 
-	public static LiteralArgumentBuilder<CommandSourceStack> createProperAlias(String aliasName, CommandNode<CommandSourceStack> redirectTo) {
-		return Commands.literal(aliasName).requires(redirectTo.getRequirement()).redirect(redirectTo).executes(redirectTo.getCommand());
-	}
-
 	public static class Thingyer<T extends SharedSuggestionProvider> {
 		private final Function<String, LiteralArgumentBuilder<T>> literal;
 		private final BiFunction<String, ArgumentType<?>, RequiredArgumentBuilder<T, ?>> argument;
@@ -57,7 +53,7 @@ public class CommandUtils {
 					break;
 				}
 			}
-			if (resolved == null) throw new IllegalArgumentException("Could not find a suiting command");
+			if (resolved == null) return null;
 
 			CommandNode<T> end = resolved.node();
 
