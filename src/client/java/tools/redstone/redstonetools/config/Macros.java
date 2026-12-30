@@ -36,6 +36,7 @@ public class Macros {
 			alias("m", "macro")
 			),
 		() -> new ConfigPair<>("", new ConfigStringPlus(""), new ConfigStringPlus("")),
+		"Do not use a leading / please! Worldedit commands should be `/set`, not `//set`. Requires a rejoin/dimension change to apply",
 		"Edit aliases"
 	);
 
