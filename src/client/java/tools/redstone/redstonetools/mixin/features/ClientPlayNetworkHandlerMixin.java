@@ -17,6 +17,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import tools.redstone.redstonetools.ClientCommands;
+import tools.redstone.redstonetools.utils.ClientCommandUtils;
 import tools.redstone.redstonetools.utils.DependencyLookup;
 import tools.redstone.redstonetools.utils.StringUtils;
 
@@ -27,6 +28,7 @@ public class ClientPlayNetworkHandlerMixin {
 		var parse = commands.parse("base 0x2 5", suggestionsProvider); // there's probably a better way to check for rst being on the server, but I cba rn
 		DependencyLookup.REDSTONE_TOOLS_SERVER_PRESENT = !parse.getReader().canRead();
 		ClientCommands.registerCommands(ClientCommandInternals.getActiveDispatcher(), CommandBuildContext.simple(this.registryAccess, this.enabledFeatures));
+		ClientCommandUtils.registerAliases(ClientCommandInternals.getActiveDispatcher(), commands);
 	}
 	@Shadow
 	private CommandDispatcher<SharedSuggestionProvider> commands;
